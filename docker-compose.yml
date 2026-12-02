@@ -1,0 +1,26 @@
+services:
+  zip-workbench:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zip-workbench:1.0.0
+    container_name: zip-workbench
+    ports:
+      - "8000:8000"
+    environment:
+      APP_WORKSPACE: /data/workspace
+      APP_STATIC_DIR: /app/frontend_dist
+      APP_DEMO_USER: demo
+      APP_DEMO_PASSWORD: demo1234
+    volumes:
+      - workbench-data:/data/workspace
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health').status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  workbench-data:
